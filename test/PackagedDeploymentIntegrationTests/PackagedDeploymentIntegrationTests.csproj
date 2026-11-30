@@ -13,7 +13,7 @@
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="Testcontainers.MsSql" Version="4.15.0" />
-    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.5.96" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.6.60" />
     <Compile Include="../IntegrationTestSupport/*.cs" Link="TestSupport/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
