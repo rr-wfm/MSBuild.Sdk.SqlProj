@@ -236,6 +236,20 @@ jobs:
       run: dotnet build ./test/TestProjectWithSDKRef/TestProjectWithSDKRef.csproj /bl:exact-msbuild.binlog /p:SqlServerVersion="$Env:SQLPROJ_TARGET_PLATFORM" /p:DependencyVersion="$Env:NBGV_NuGetPackageVersion" /warnaserror:SQL71502
       shell: pwsh
 
+    - name: Verify nested post-deployment include in packaged SDK output
+      shell: pwsh
+      run: |
+        $path = 'test/TestProjectWithSDKRef/bin/Debug/net10.0/TestProjectWithSDKRef.dacpac'
+        $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $path))
+        try {
+          $reader = [System.IO.StreamReader]::new($archive.GetEntry('postdeploy.sql').Open())
+          try {
+            if (!$reader.ReadToEnd().Contains('INSERT INTO [dbo].[MyTable]')) {
+              throw 'Nested FillMyTable.sql was missing from postdeploy.sql'
+            }
+          } finally { $reader.Dispose() }
+        } finally { $archive.Dispose() }
+
     # Build the project using fallback method of resolving version via path
     - name: build project (exact version / path resolution)
       run: dotnet build ./test/TestProjectWithSDKRef/TestProjectWithSDKRef.csproj /bl:exact-path.binlog /p:SqlServerVersion="$Env:SQLPROJ_TARGET_PLATFORM" /p:DependencyVersion="$Env:NBGV_NuGetPackageVersion" /p:PkgTestProject="" /warnaserror:SQL71502

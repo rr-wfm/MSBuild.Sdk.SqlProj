@@ -1,0 +1,36 @@
+name: Update ManagedBatchParser
+
+on:
+  schedule:
+    - cron: '50 11 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check SQL Tools Service for a parser update
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: dotnet run --file .github/scripts/update-managed-batch-parser.cs
+      - name: Open or update the dependency pull request
+        if: steps.update.outputs.tag != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: |
+            src/DacpacTool/Microsoft.SqlTools.ManagedBatchParser/Microsoft.SqlTools.ManagedBatchParser.dll
+            src/DacpacTool/Microsoft.SqlTools.ManagedBatchParser/version.txt
+          branch: actions/managed-batch-parser-${{ steps.update.outputs.tag }}
+          delete-branch: true
+          title: Update ManagedBatchParser to ${{ steps.update.outputs.tag }}
+          commit-message: Update ManagedBatchParser to ${{ steps.update.outputs.tag }}
+          body: Extracted from the [portable .NET 10 ServiceLayer release](https://github.com/microsoft/sqltoolsservice/releases/tag/${{ steps.update.outputs.tag }}).
