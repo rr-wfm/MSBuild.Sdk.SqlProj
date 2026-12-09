@@ -147,7 +147,7 @@ internal sealed class PackagedDeploymentFixture : IAsyncDisposable
         await using var connection = new SqlConnection(connectionString.ConnectionString);
         await connection.OpenAsync(_context.CancellationToken);
         await using var command = connection.CreateCommand();
-        // Check the project's table, the composite dependency, and the expanded post-deploy script.
+        // FillData.sql inserts into TestTable. Its nested include, FillMyTable.sql, inserts into MyTable.
         command.CommandText = "SELECT COUNT(*) FROM dbo.TestTable WHERE Column1 IN (N'FirstRow', N'SecondRow'); " +
             "SELECT COUNT(*) FROM dbo.MyTable WHERE (Column1 = N'FirstRow' AND Column2 = 1) OR (Column1 = N'SecondRow' AND Column2 = 2);";
         await using var reader = await command.ExecuteReaderAsync(_context.CancellationToken);
@@ -155,7 +155,7 @@ internal sealed class PackagedDeploymentFixture : IAsyncDisposable
         reader.GetInt32(0).ShouldBe(2);
         (await reader.NextResultAsync(_context.CancellationToken)).ShouldBeTrue();
         (await reader.ReadAsync(_context.CancellationToken)).ShouldBeTrue();
-        reader.GetInt32(0).ShouldBe(2);
+        reader.GetInt32(0).ShouldBe(2, "The nested FillMyTable.sql include should insert both expected rows.");
     }
 
     public Task RunAsync(string executable, params string[] arguments) => _process.RunAsync(executable, arguments, _context.CancellationToken);
