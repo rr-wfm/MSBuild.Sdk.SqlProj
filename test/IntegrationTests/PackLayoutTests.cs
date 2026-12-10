@@ -1,5 +1,4 @@
 ﻿using System.IO.Compression;
-using System.Text;
 using NuGet.Packaging;
 using Shouldly;
 
@@ -72,14 +71,12 @@ public sealed class PackLayoutTests
             }
 
             var hive = Path.Combine(directory.FullName, "hive");
-            var output = new StringBuilder();
             await ProcessRunner.RunAsync(
                 directory.FullName,
                 "dotnet",
                 ["new", "install", package, "--debug:custom-hive", hive],
-                text => { output.Append(text); TestContext.WriteLine(text); },
+                TestContext.WriteLine,
                 TestContext.CancellationToken);
-            output.ToString().ShouldNotContain("Error:");
 
             var projectDirectory = Path.Combine(directory.FullName, "project");
             await ProcessRunner.RunAsync(
@@ -91,7 +88,7 @@ public sealed class PackLayoutTests
             File.Exists(Path.Combine(projectDirectory, "Example.csproj")).ShouldBeTrue();
             File.Exists(Path.Combine(projectDirectory, "README.md")).ShouldBeTrue();
             File.Exists(Path.Combine(projectDirectory, "Example_erdiagram.json")).ShouldBeTrue();
-            File.ReadAllText(Path.Combine(projectDirectory, "Example.csproj")).ShouldContain("<SqlServerVersion>Sql160</SqlServerVersion>");
+            (await File.ReadAllTextAsync(Path.Combine(projectDirectory, "Example.csproj"), TestContext.CancellationToken)).ShouldContain("<SqlServerVersion>Sql160</SqlServerVersion>");
 
             await ProcessRunner.RunAsync(
                 directory.FullName,

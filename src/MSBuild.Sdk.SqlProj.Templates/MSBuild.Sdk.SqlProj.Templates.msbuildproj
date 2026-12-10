@@ -20,7 +20,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="templates\**\*" Pack="true" PackagePath="content/" />
+    <None Include="templates/**/*" Pack="true" PackagePath="content/" />
   </ItemGroup>
 
   <Target Name="CollectPackageFiles" BeforeTargets="_GetPackageFiles">
