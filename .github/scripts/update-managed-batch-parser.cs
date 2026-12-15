@@ -1,4 +1,5 @@
 #:property PublishAot=false
+#:property NBGV_GitEngine=Disabled
 // Run with: dotnet run --file .github/scripts/update-managed-batch-parser.cs
 using System.IO.Compression;
 using System.Net;
