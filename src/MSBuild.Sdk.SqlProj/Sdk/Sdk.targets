@@ -127,7 +127,7 @@
     </PropertyGroup>
     <Error Condition="!Exists('$(DacpacToolExe)')"
            Text="DacpacTool was not found at '$(DacpacToolExe)'. Restore or reinstall the MSBuild.Sdk.SqlProj package, or set DacpacToolExe to an existing DacpacTool.dll." />
-    <Message Importance="High" Text="Using DacpacTool from $(DacpacToolExe) with minor and major runtime roll-forward" />
+    <Message Importance="normal" Text="Using DacpacTool from $(DacpacToolExe)" />
   </Target>
 
   <!-- Translate public artifact items once for compilation and fresh copy-only graphs.
